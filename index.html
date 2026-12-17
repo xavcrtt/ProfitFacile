@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Calculez facilement le bénéfice, les dépenses et la marge de vos produits.">
+<title>ProfitFacile — Calculateur de bénéfices</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#172338;--muted:#758198;--green:#12a879;--line:#e8edf3;--nav:#101827}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}
+header{background:var(--nav);color:white;padding:18px max(5%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800}
+.logo{background:var(--green);width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+header select{background:#263449;color:white;border:1px solid #405069;padding:9px;border-radius:9px}
+main{max-width:1120px;margin:28px auto;padding:0 18px 100px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+h1{font-size:27px;margin:0 0 6px}
+p{color:var(--muted);margin:0}
+.btn{border:0;border-radius:10px;padding:12px 16px;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white}
+.secondary{background:#e8f7f1;color:#087c58}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:19px;box-shadow:0 5px 20px #18283a08}
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-value{font-size:26px;font-weight:800;margin-top:9px}
+.green{color:var(--green)}
+.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+h2{font-size:18px;margin:0 0 17px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;color:var(--ink)}
+.field.full{grid-column:1/-1}
+.result{margin-top:16px;background:#effaf5;border-radius:13px;padding:16px}
+.result-line{display:flex;justify-content:space-between;padding:5px 0;font-size:14px;gap:12px}
+.result-line.total{font-size:20px;font-weight:800;color:#087c58;border-top:1px solid #cfeee0;margin-top:8px;padding-top:12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.chart{height:170px;display:flex;align-items:end;gap:10px;padding:15px 4px 0;border-bottom:1px solid var(--line)}
+.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}
+.bar{width:min(35px,75%);background:#28bd8c;border-radius:7px 7px 2px 2px;min-height:3px}
+.bar-label{font-size:10px;color:var(--muted);white-space:nowrap}
+.history{margin-top:16px}
+.history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.history-row small{display:block;color:var(--muted);margin-top:4px}
+.delete{border:0;background:#fff0f0;color:#c44;padding:7px 10px;border-radius:8px;cursor:pointer}
+.premium{margin-top:16px;background:var(--nav);color:white;border-radius:17px;padding:20px;display:flex;justify-content:space-between;align-items:center;gap:14px}
+.premium p{color:#bdc8d8;font-size:13px;margin-top:6px}
+.premium .btn{background:#d7f8e9;color:#087c58;white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.empty{color:var(--muted);font-size:13px;padding:15px 0}
+.ad-slot{margin-top:16px;border:1px dashed #cbd4df;border-radius:12px;text-align:center;padding:15px;color:#99a3b2;font-size:12px}
+@media(max-width:720px){.stats{grid-template-columns:1fr}.layout{grid-template-columns:1fr}.welcome{align-items:flex-start;flex-direction:column}.stat-value{font-size:23px}.premium{align-items:flex-start;flex-direction:column}main{margin-top:20px}}
+@media print{body{background:#fff}.btn,.premium,.ad-slot,header select,.actions,.delete{display:none!important}main{margin:0 auto;padding-bottom:0}.layout{grid-template-columns:1fr 1fr}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo" aria-hidden="true">↗</div>ProfitFacile</div>
+  <select id="language" aria-label="Language">
+    <option value="fr">🇫🇷 Français</option><option value="en">🇬🇧 English</option>
+    <option value="es">🇪🇸 Español</option><option value="de">🇩🇪 Deutsch</option>
+    <option value="it">🇮🇹 Italiano</option><option value="pt">🇵🇹 Português</option>
+    <option value="nl">🇳🇱 Nederlands</option><option value="ar">🇸🇦 العربية</option>
+  </select>
+</header>
+
+<main>
+  <section class="welcome">
+    <div><h1 id="welcome">Bonjour ! 👋</h1><p id="subtitle">Voici le résumé de votre activité.</p></div>
+    <button class="btn secondary" onclick="window.print()" id="print">Imprimer / PDF</button>
+  </section>
+
+  <section class="stats">
+    <div class="card"><div class="stat-label" id="revenueLabel">Chiffre d'affaires total</div><div class="stat-value" id="revenue">0,00 €</div></div>
+    <div class="card"><div class="stat-label" id="profitLabel">Bénéfice total</div><div class="stat-value green" id="profit">0,00 €</div></div>
+    <div class="card"><div class="stat-label" id="marginLabel">Marge moyenne</div><div class="stat-value" id="margin">0 %</div></div>
+  </section>
+
+  <section class="layout">
+    <div class="card">
+      <h2 id="calcTitle">Calculer un bénéfice</h2>
+      <form id="calcForm">
+        <div class="form-grid">
+          <div class="field full"><label id="productLabel" for="product">Nom du produit</label><input id="product" required maxlength="70" placeholder="Ex. : T-shirt"></div>
+          <div class="field"><label id="priceLabel" for="price">Prix de vente (€)</label><input id="price" type="number" min="0" step="0.01" value="50" required></div>
+          <div class="field"><label id="costLabel" for="cost">Coût d'achat / unité (€)</label><input id="cost" type="number" min="0" step="0.01" value="20" required></div>
+          <div class="field"><label id="shippingLabel" for="shipping">Livraison / unité (€)</label><input id="shipping" type="number" min="0" step="0.01" value="2"></div>
+          <div class="field"><label id="adsLabel" for="ads">Publicité / unité (€)</label><input id="ads" type="number" min="0" step="0.01" value="3"></div>
+          <div class="field"><label id="otherLabel" for="other">Autres frais / unité (€)</label><input id="other" type="number" min="0" step="0.01" value="0"></div>
+          <div class="field"><label id="quantityLabel" for="quantity">Quantité vendue</label><input id="quantity" type="number" min="1" step="1" value="10" required></div>
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="result-line"><span id="turnoverText">Chiffre d'affaires</span><strong id="previewRevenue">500,00 €</strong></div>
+          <div class="result-line"><span id="expensesText">Dépenses totales</span><strong id="previewExpenses">250,00 €</strong></div>
+          <div class="result-line total"><span id="benefitText">Bénéfice estimé</span><strong id="previewProfit">250,00 €</strong></div>
+          <div class="result-line"><span id="rateText">Marge sur chiffre d'affaires</span><strong id="previewMargin">50 %</strong></div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" type="submit" id="saveButton">Enregistrer le calcul</button>
+          <button class="btn secondary" type="button" id="resetButton">Réinitialiser</button>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2 id="chartTitle">Évolution des bénéfices</h2>
+        <div class="chart" id="chart"><div class="empty">Vos calculs apparaîtront ici.</div></div>
+      </div>
+      <div class="card history">
+        <h2 id="historyTitle">Historique récent</h2>
+        <div id="history"><div class="empty">Aucun calcul enregistré.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="premium">
+    <div><strong id="premiumTitle">Passez à ProfitFacile Premium</strong><p id="premiumDesc">Rapports avancés, suivi et outils supplémentaires.</p></div>
+    <button class="btn" onclick="alert('Les abonnements seront activés prochainement.')" id="premiumButton">Découvrir Premium</button>
+  </section>
+  <div class="ad-slot" id="adSlot">Espace publicitaire — annonces à configurer après approbation du compte publicitaire.</div>
+</main>
+<footer>ProfitFacile © 2026 · <span id="disclaimer">Estimations indicatives. Les taxes et impôts ne sont pas automatiquement déduits.</span></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const translations = {
+fr:{welcome:"Bonjour ! 👋",subtitle:"Voici le résumé de votre activité.",print:"Imprimer / PDF",revenueLabel:"Chiffre d'affaires total",profitLabel:"Bénéfice total",marginLabel:"Marge moyenne",calcTitle:"Calculer un bénéfice",productLabel:"Nom du produit",priceLabel:"Prix de vente (€)",costLabel:"Coût d'achat / unité (€)",shippingLabel:"Livraison / unité (€)",adsLabel:"Publicité / unité (€)",otherLabel:"Autres frais / unité (€)",quantityLabel:"Quantité vendue",turnoverText:"Chiffre d'affaires",expensesText:"Dépenses totales",benefitText:"Bénéfice estimé",rateText:"Marge sur chiffre d'affaires",saveButton:"Enregistrer le calcul",resetButton:"Réinitialiser",chartTitle:"Évolution des bénéfices",historyTitle:"Historique récent",premiumTitle:"Passez à ProfitFacile Premium",premiumDesc:"Rapports avancés, suivi et outils supplémentaires.",premiumButton:"Découvrir Premium",disclaimer:"Estimations indicatives. Les taxes et impôts ne sont pas automatiquement déduits.",empty:"Aucun calcul enregistré.",chartEmpty:"Vos calculs apparaîtront ici.",saved:"Calcul enregistré !",delete:"Supprimer"},
+en:{welcome:"Hello! 👋",subtitle:"Here is your business summary.",print:"Print / PDF",revenueLabel:"Total revenue",profitLabel:"Total profit",marginLabel:"Average margin",calcTitle:"Calculate profit",productLabel:"Product name",priceLabel:"Selling price (€)",costLabel:"Purchase cost / unit (€)",shippingLabel:"Shipping / unit (€)",adsLabel:"Advertising / unit (€)",otherLabel:"Other costs / unit (€)",quantityLabel:"Quantity sold",turnoverText:"Revenue",expensesText:"Total expenses",benefitText:"Estimated profit",rateText:"Profit margin",saveButton:"Save calculation",resetButton:"Reset",chartTitle:"Profit trend",historyTitle:"Recent history",premiumTitle:"Upgrade to ProfitFacile Premium",premiumDesc:"Advanced reports, tracking and extra tools.",premiumButton:"Explore Premium",disclaimer:"Estimates only. Taxes are not automatically deducted.",empty:"No saved calculations.",chartEmpty:"Your calculations will appear here.",saved:"Calculation saved!",delete:"Delete"},
+es:{welcome:"¡Hola! 👋",subtitle:"Aquí está el resumen de tu actividad.",print:"Imprimir / PDF",revenueLabel:"Ingresos totales",profitLabel:"Beneficio total",marginLabel:"Margen medio",calcTitle:"Calcular beneficio",productLabel:"Nombre del producto",priceLabel:"Precio de venta (€)",costLabel:"Coste de compra / unidad (€)",shippingLabel:"Envío / unidad (€)",adsLabel:"Publicidad / unidad (€)",otherLabel:"Otros gastos / unidad (€)",quantityLabel:"Cantidad vendida",turnoverText:"Ingresos",expensesText:"Gastos totales",benefitText:"Beneficio estimado",rateText:"Margen sobre ingresos",saveButton:"Guardar cálculo",resetButton:"Reiniciar",chartTitle:"Evolución de beneficios",historyTitle:"Historial reciente",premiumTitle:"Pásate a ProfitFacile Premium",premiumDesc:"Informes avanzados y herramientas adicionales.",premiumButton:"Descubrir Premium",disclaimer:"Estimaciones. Los impuestos no se deducen automáticamente.",empty:"No hay cálculos guardados.",chartEmpty:"Tus cálculos aparecerán aquí.",saved:"¡Cálculo guardado!",delete:"Eliminar"},
+de:{welcome:"Hallo! 👋",subtitle:"Hier ist deine Geschäftsübersicht.",print:"Drucken / PDF",revenueLabel:"Gesamtumsatz",profitLabel:"Gesamtgewinn",marginLabel:"Durchschnittliche Marge",calcTitle:"Gewinn berechnen",productLabel:"Produktname",priceLabel:"Verkaufspreis (€)",costLabel:"Einkaufskosten / Einheit (€)",shippingLabel:"Versand / Einheit (€)",adsLabel:"Werbung / Einheit (€)",otherLabel:"Sonstige Kosten / Einheit (€)",quantityLabel:"Verkaufte Menge",turnoverText:"Umsatz",expensesText:"Gesamtkosten",benefitText:"Geschätzter Gewinn",rateText:"Gewinnmarge",saveButton:"Berechnung speichern",resetButton:"Zurücksetzen",chartTitle:"Gewinnentwicklung",historyTitle:"Letzte Berechnungen",premiumTitle:"Wechsle zu ProfitFacile Premium",premiumDesc:"Erweiterte Berichte und zusätzliche Tools.",premiumButton:"Premium entdecken",disclaimer:"Schätzungen. Steuern werden nicht automatisch abgezogen.",empty:"Keine gespeicherten Berechnungen.",chartEmpty:"Deine Berechnungen erscheinen hier.",saved:"Berechnung gespeichert!",delete:"Löschen"},
+it:{welcome:"Ciao! 👋",subtitle:"Ecco il riepilogo della tua attività.",print:"Stampa / PDF",revenueLabel:"Fatturato totale",profitLabel:"Profitto totale",marginLabel:"Margine medio",calcTitle:"Calcola il profitto",productLabel:"Nome prodotto",priceLabel:"Prezzo di vendita (€)",costLabel:"Costo acquisto / unità (€)",shippingLabel:"Spedizione / unità (€)",adsLabel:"Pubblicità / unità (€)",otherLabel:"Altri costi / unità (€)",quantityLabel:"Quantità venduta",turnoverText:"Fatturato",expensesText:"Spese totali",benefitText:"Profitto stimato",rateText:"Margine sul fatturato",saveButton:"Salva calcolo",resetButton:"Reimposta",chartTitle:"Andamento dei profitti",historyTitle:"Cronologia recente",premiumTitle:"Passa a ProfitFacile Premium",premiumDesc:"Report avanzati e strumenti aggiuntivi.",premiumButton:"Scopri Premium",disclaimer:"Stime indicative. Le imposte non vengono detratte automaticamente.",empty:"Nessun calcolo salvato.",chartEmpty:"I tuoi calcoli appariranno qui.",saved:"Calcolo salvato!",delete:"Elimina"},
+pt:{welcome:"Olá! 👋",subtitle:"Aqui está o resumo da sua atividade.",print:"Imprimir / PDF",revenueLabel:"Receita total",profitLabel:"Lucro total",marginLabel:"Margem média",calcTitle:"Calcular lucro",productLabel:"Nome do produto",priceLabel:"Preço de venda (€)",costLabel:"Custo de compra / unidade (€)",shippingLabel:"Envio / unidade (€)",adsLabel:"Publicidade / unidade (€)",otherLabel:"Outros custos / unidade (€)",quantityLabel:"Quantidade vendida",turnoverText:"Receita",expensesText:"Despesas totais",benefitText:"Lucro estimado",rateText:"Margem sobre receita",saveButton:"Guardar cálculo",resetButton:"Reiniciar",chartTitle:"Evolução dos lucros",historyTitle:"Histórico recente",premiumTitle:"Passe para ProfitFacile Premium",premiumDesc:"Relatórios avançados e ferramentas adicionais.",premiumButton:"Descobrir Premium",disclaimer:"Estimativas. Os impostos não são deduzidos automaticamente.",empty:"Nenhum cálculo guardado.",chartEmpty:"Os seus cálculos aparecerão aqui.",saved:"Cálculo guardado!",delete:"Eliminar"},
+nl:{welcome:"Hallo! 👋",subtitle:"Hier is je bedrijfsoverzicht.",print:"Afdrukken / PDF",revenueLabel:"Totale omzet",profitLabel:"Totale winst",marginLabel:"Gemiddelde marge",calcTitle:"Winst berekenen",productLabel:"Productnaam",priceLabel:"Verkoopprijs (€)",costLabel:"Inkoopkosten / eenheid (€)",shippingLabel:"Verzending / eenheid (€)",adsLabel:"Advertentie / eenheid (€)",otherLabel:"Andere kosten / eenheid (€)",quantityLabel:"Verkochte hoeveelheid",turnoverText:"Omzet",expensesText:"Totale kosten",benefitText:"Geschatte winst",rateText:"Winstmarge",saveButton:"Berekening opslaan",resetButton:"Opnieuw instellen",chartTitle:"Winstontwikkeling",historyTitle:"Recente geschiedenis",premiumTitle:"Upgrade naar ProfitFacile Premium",premiumDesc:"Geavanceerde rapporten en extra hulpmiddelen.",premiumButton:"Ontdek Premium",disclaimer:"Schattingen. Belastingen worden niet automatisch afgetrokken.",empty:"Geen opgeslagen berekeningen.",chartEmpty:"Je berekeningen verschijnen hier.",saved:"Berekening opgeslagen!",delete:"Verwijderen"},
+ar:{welcome:"مرحباً! 👋",subtitle:"إليك ملخص نشاطك.",print:"طباعة / PDF",revenueLabel:"إجمالي الإيرادات",profitLabel:"إجمالي الربح",marginLabel:"متوسط الهامش",calcTitle:"احسب الربح",productLabel:"اسم المنتج",priceLabel:"سعر البيع (€)",costLabel:"تكلفة الشراء / الوحدة (€)",shippingLabel:"الشحن / الوحدة (€)",adsLabel:"الإعلان / الوحدة (€)",otherLabel:"تكاليف أخرى / الوحدة (€)",quantityLabel:"الكمية المباعة",turnoverText:"الإيرادات",expensesText:"إجمالي المصاريف",benefitText:"الربح المتوقع",rateText:"هامش الربح",saveButton:"حفظ الحساب",resetButton:"إعادة تعيين",chartTitle:"تطور الأرباح",historyTitle:"السجل الأخير",premiumTitle:"انتقل إلى ProfitFacile Premium",premiumDesc:"تقارير متقدمة وأدوات إضافية.",premiumButton:"اكتشف Premium",disclaimer:"تقديرات فقط. لا يتم خصم الضرائب تلقائياً.",empty:"لا توجد حسابات محفوظة.",chartEmpty:"ستظهر حساباتك هنا.",saved:"تم حفظ الحساب!",delete:"حذف"}
+};
+
+let records = [];
+try { records = JSON.parse(localStorage.getItem("profitfacile_records") || "[]"); if (!Array.isArray(records)) records = []; } catch(e) { records=[]; }
+let lang = localStorage.getItem("profitfacile_lang") || "fr";
+if (!translations[lang]) lang = "fr";
+const money = n => new Intl.NumberFormat(lang==="en"?"en-IE":lang==="ar"?"ar":"fr-FR",{style:"currency",currency:"EUR"}).format(n);
+const number = id => Math.max(0,Number($(id).value)||0);
+
+function t(key){return (translations[lang]||translations.fr)[key]||translations.fr[key]||key}
+function applyLanguage(){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[id]").forEach(el=>{if(translations[lang][el.id])el.textContent=translations[lang][el.id]});
+  $("language").value=lang;
+  render();
+}
+function calculate(){
+  const price=number("price"),cost=number("cost"),shipping=number("shipping"),ads=number("ads"),other=number("other"),qty=Math.max(1,Math.floor(number("quantity")));
+  const revenue=price*qty,expenses=(cost+shipping+ads+other)*qty,profit=revenue-expenses;
+  const margin=revenue?profit/revenue*100:0;
+  $("previewRevenue").textContent=money(revenue);
+  $("previewExpenses").textContent=money(expenses);
+  $("previewProfit").textContent=money(profit);
+  $("previewMargin").textContent=margin.toFixed(1)+" %";
+  return {revenue,expenses,profit,margin};
+}
+function render(){
+  const totalRevenue=records.reduce((s,r)=>s+(Number(r.revenue)||0),0);
+  const totalProfit=records.reduce((s,r)=>s+(Number(r.profit)||0),0);
+  const margin=totalRevenue?totalProfit/totalRevenue*100:0;
+  $("revenue").textContent=money(totalRevenue);
+  $("profit").textContent=money(totalProfit);
+  $("margin").textContent=margin.toFixed(1)+" %";
+  $("history").innerHTML=records.length?records.slice(0,8).map(r=>`<div class="history-row"><div><strong>${escapeHtml(r.product)}</strong><small>${r.qty} · ${new Date(r.date).toLocaleDateString()}</small></div><div style="text-align:end"><strong class="${r.profit>=0?'green':''}">${money(Number(r.profit)||0)}</strong><br><button class="delete" data-delete="${escapeHtml(r.id)}">${t("delete")}</button></div></div>`).join(""):`<div class="empty">${t("empty")}</div>`;
+  const recent=records.slice(0,7).reverse(),max=Math.max(1,...recent.map(r=>Math.abs(Number(r.profit)||0)));
+  $("chart").innerHTML=recent.length?recent.map(r=>`<div class="bar-wrap"><div class="bar" title="${money(Number(r.profit)||0)}" style="height:${Math.max(3,Math.abs(Number(r.profit)||0)/max*125)}px;background:${r.profit<0?'#e77b7b':'#28bd8c'}"></div><span class="bar-label">${escapeHtml(String(r.product||"").slice(0,8))}</span></div>`).join(""):`<div class="empty">${t("chartEmpty")}</div>`;
+  document.querySelectorAll("[data-delete]").forEach(b=>b.onclick=()=>{records=records.filter(r=>r.id!==b.dataset.delete);persist();render()});
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function persist(){localStorage.setItem("profitfacile_records",JSON.stringify(records))}
+document.querySelectorAll("#calcForm input").forEach(input=>input.addEventListener("input",calculate));
+$("calcForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=calculate(),product=$("product").value.trim();
+  if(!product)return;
+  records.unshift({id:Date.now().toString()+Math.random().toString(36).slice(2),product,qty:Math.floor(number("quantity")),revenue:c.revenue,expenses:c.expenses,profit:c.profit,margin:c.margin,date:new Date().toISOString()});
+  persist();render();alert(t("saved"));
+});
+$("resetButton").onclick=()=>{$("calcForm").reset();calculate()};
+$("language").onchange=e=>{lang=e.target.value;localStorage.setItem("profitfacile_lang",lang);applyLanguage();calculate()};
+applyLanguage();calculate();
+</script>
+</body>
+</html>
